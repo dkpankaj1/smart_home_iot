@@ -3,17 +3,19 @@
 #include <ArduinoIoTCloud.h>
 #include <Arduino_ConnectionHandler.h>
 
-const char DEVICE_LOGIN_NAME[]  = "3b07c5a1-30ec-498f-aa61-340f1956c694";
+const char DEVICE_LOGIN_NAME[]  = "b78e2195-84eb-4c9b-8d54-e348dfb434ee";
 
 const char SSID[]               = SECRET_SSID;    // Network SSID (name)
 const char PASS[]               = SECRET_OPTIONAL_PASS;    // Network password (use for WPA, or use as key for WEP)
 const char DEVICE_KEY[]  = SECRET_DEVICE_KEY;    // Secret device password
 
+void onRelayFiveChange();
 void onRelayFourChange();
 void onRelayOneChange();
 void onRelayThreeChange();
 void onRelayTwoChange();
 
+bool relayFive;
 bool relayFour;
 bool relayOne;
 bool relayThree;
@@ -23,6 +25,7 @@ void initProperties(){
 
   ArduinoCloud.setBoardId(DEVICE_LOGIN_NAME);
   ArduinoCloud.setSecretDeviceKey(DEVICE_KEY);
+  ArduinoCloud.addProperty(relayFive, READWRITE, ON_CHANGE, onRelayFiveChange);
   ArduinoCloud.addProperty(relayFour, READWRITE, ON_CHANGE, onRelayFourChange);
   ArduinoCloud.addProperty(relayOne, READWRITE, ON_CHANGE, onRelayOneChange);
   ArduinoCloud.addProperty(relayThree, READWRITE, ON_CHANGE, onRelayThreeChange);

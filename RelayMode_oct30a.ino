@@ -7,6 +7,7 @@
 
   The following variables are automatically generated and updated when changes are made to the Thing
 
+  bool relayFive;
   bool relayFour;
   bool relayOne;
   bool relayThree;
@@ -19,11 +20,15 @@
 
 #include "thingProperties.h"
 
-#define LED D0
-#define PinD3 D5
-#define PinD4 D6
-#define PinD5 D7
-#define PinD6 D8
+#define LED D4
+#define PinD0 D0
+#define PinD1 D1
+#define PinD2 D2
+#define PinD5 D5
+#define PinD6 D6
+
+unsigned long lastConnectionAttempt = 0;
+const unsigned long REBOOT_TIMEOUT = 30000; // 30 seconds without WiFi → reboot
 
 void setup() {
   // Initialize serial and wait for port to open:
@@ -36,14 +41,16 @@ void setup() {
 
    // Set all pins as output
   pinMode(LED, OUTPUT);
-  pinMode(PinD3, OUTPUT);
-  pinMode(PinD4, OUTPUT);
+  pinMode(PinD0,OUTPUT);
+  pinMode(PinD1, OUTPUT);
+  pinMode(PinD2, OUTPUT);
   pinMode(PinD5, OUTPUT);
   pinMode(PinD6, OUTPUT);
 
   // Initially turn OFF all relays and LED
-  digitalWrite(PinD3, HIGH);
-  digitalWrite(PinD4, HIGH);
+  digitalWrite(PinD0, HIGH);
+  digitalWrite(PinD1, HIGH);
+  digitalWrite(PinD2, HIGH);
   digitalWrite(PinD5, HIGH);
   digitalWrite(PinD6, HIGH);
   digitalWrite(LED, HIGH); // LED off (active LOW)
@@ -70,8 +77,16 @@ void loop() {
   // Turn LED LOW when connected to cloud, HIGH when disconnected
   if (ArduinoCloud.connected()) {
     digitalWrite(LED, LOW);   // LED ON (assuming active LOW)
+     lastConnectionAttempt = millis();  // reset timer when connected
   } else {
-    digitalWrite(LED, HIGH);  // LED OFF
+    digitalWrite(LED, HIGH);  // LED 
+
+    // If disconnected for too long → reboot
+    if (millis() - lastConnectionAttempt > REBOOT_TIMEOUT) {
+      Serial.println("WiFi/Cloud not connected — rebooting...");
+      ESP.restart(); // reboot the ESP8266
+    }
+    
   }
   
   
@@ -84,7 +99,7 @@ void loop() {
 */
 void onRelayOneChange()  {
   // Add your code here to act upon RelayOne change
-  relayOne == 1 ? digitalWrite(PinD3, LOW) : digitalWrite(PinD3, HIGH);
+  relayOne == 1 ? digitalWrite(PinD1, LOW) : digitalWrite(PinD1, HIGH);
 }
 
 /*
@@ -93,7 +108,7 @@ void onRelayOneChange()  {
 */
 void onRelayTwoChange()  {
   // Add your code here to act upon RelayTwo change
-  relayTwo == 1 ? digitalWrite(PinD4, LOW) : digitalWrite(PinD4, HIGH);
+  relayTwo == 1 ? digitalWrite(PinD2, LOW) : digitalWrite(PinD2, HIGH);
   
 }
 
@@ -116,5 +131,16 @@ void onRelayFourChange()  {
   relayFour == 1 ? digitalWrite(PinD6, LOW) : digitalWrite(PinD6, HIGH);
   
 }
+
+/*
+  Since RelayFive is READ_WRITE variable, onRelayFiveChange() is
+  executed every time a new value is received from IoT Cloud.
+*/
+void onRelayFiveChange()  {
+  // Add your code here to act upon RelayFive change
+   relayFive == 1 ? digitalWrite(PinD0, LOW) : digitalWrite(PinD0, HIGH);
+}
+
+
 
 
